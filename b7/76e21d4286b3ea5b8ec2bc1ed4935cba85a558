@@ -1,0 +1,20 @@
+.gitignore
+  h_f1b9066eb9899c 1-2
+README.md
+  h_f1b9066eb9899c 3-10,15-18,316
+main.py
+  h_f1b9066eb9899c 95,222-224,250-252,283,404-407,797-805
+tests/test_strict.py
+  h_f1b9066eb9899c 1-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b776e21d4286b3ea5b8ec2bc1ed4935cba85a558",
+  "prompts": {},
+  "humans": {
+    "h_f1b9066eb9899c": {
+      "author": "fh1m <fahim.2002.faisal@gmail.com>"
+    }
+  }
+}
