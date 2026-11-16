@@ -1,11 +1,21 @@
 # Secure P2P Encrypted Chat
 
-A modular, terminal-based peer-to-peer chat app that starts simple (plaintext) and can upgrade to a secure session using modern cryptography.
+**What does Wireshark see when two terminals talk?** Before the handshake: every
+word. After it: noise with a key id. This is a terminal chat that starts in plaintext
+on purpose, upgrades to RSA-OAEP key exchange + AES-256-GCM on `/share`, and
+shows you both sides of that line in packet captures (scroll down).
+
+| before `/share` | after `/share` |
+|---|---|
+| <img src="assets/Wireshark_clear.png" alt="Wireshark: chat text readable in the TCP payload" width="100%"> | <img src="assets/wireshark_sec.png" alt="Wireshark: the same chat as AES-GCM ciphertext" width="100%"> |
 
 It is designed to be educational **and** practical:
 - clear command-driven workflow,
 - explicit protocol messages you can inspect,
-- security checks for confidentiality, integrity, authenticity, and freshness.
+- security checks for confidentiality, integrity, authenticity, and freshness,
+- a `/strict` mode that refuses plaintext entirely, and a warning when plaintext
+  arrives *after* a secure session: a peer with a key has no reason to send
+  plaintext, so either something broke or someone else is talking (a downgrade).
 
 ---
 
@@ -303,6 +313,7 @@ If no mode is passed, the app prompts for **Listen** or **Connect**, then asks f
 | `/status` | Show peer info, message counters (sent/received), and session summary. |
 | `/showsession` | Show detailed session state: key presence, handshake role (A/B), pending nonce state, and sequence counters. |
 | `/history [count]` | Show recent chat records (default `20`). |
+| `/strict` | Toggle strict mode: never send plaintext, and drop plaintext received after a secure session exists. |
 | `/quit` | Exit the chat session. |
 
 ### Identity and key commands

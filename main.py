@@ -92,6 +92,7 @@ class SecureChatClient:
         self.session_key: Optional[bytes] = None
         self.session_key_id: Optional[str] = None
         self.session_established = False
+        self.strict = False  # /strict: never send plaintext, refuse plaintext once secure
         self.sec_send_seq = 0
         self.sec_recv_seq = 0
 
@@ -218,6 +219,9 @@ class SecureChatClient:
             else:
                 seq = 0
         if not secure_ready or session_key is None or key_id is None:
+            if self.strict:
+                self.console.warn("Strict mode: no secure session yet, message NOT sent. Run /share first.")
+                return
             self.console.warn("No active session key. Sending plaintext instead.")
             self._send_plain_chat(text)
             return
@@ -243,6 +247,9 @@ class SecureChatClient:
         if secure_ready:
             self._send_secure_chat(text)
         else:
+            if self.strict:
+                self.console.warn("Strict mode: no secure session yet, message NOT sent. Run /share first.")
+                return
             self._send_plain_chat(text)
 
     def _activate_session(self, session_key: bytes, key_id: str) -> None:
@@ -273,6 +280,7 @@ class SecureChatClient:
             "/rekey                      Rotate shared-key setup",
             "/nick <new_name>            Change local nickname",
             "/history [count]            Show latest chat history",
+            "/strict                     Toggle strict mode: never send or accept plaintext",
             "/quit                       Exit chat",
         ]
         for row in commands:
@@ -393,6 +401,10 @@ class SecureChatClient:
 
         if cmd == "/quit":
             return True
+        if cmd == "/strict":
+            self.strict = not self.strict
+            self.console.info(f"Strict mode {'ON: plaintext will not be sent or accepted' if self.strict else 'off'}.")
+            return False
         if cmd == "/help":
             self._show_help()
             return False
@@ -782,6 +794,15 @@ class SecureChatClient:
         if not isinstance(ts, int):
             raise ValueError("PLAIN_CHAT timestamp missing.")
 
+        with self._state_lock:
+            downgraded = self.session_established
+        if downgraded:
+            # A peer that already has a session key has no reason to send plaintext.
+            # Either something is wrong at their end, or someone else is talking.
+            self.console.warn("Plaintext received AFTER a secure session was established: possible downgrade.")
+            if self.strict:
+                self.console.warn("Strict mode: plaintext message dropped.")
+                return
         self.peer_nickname = sender
         self.msg_recv += 1
         self._record_history(incoming=True, sender=sender, text=text, encrypted=False, ts=ts)
