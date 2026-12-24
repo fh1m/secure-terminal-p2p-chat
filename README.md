@@ -457,3 +457,8 @@ Shows session key presence, your handshake role (A/B), pending nonce state, and 
 - [Python `socket` module docs](https://docs.python.org/3/library/socket.html)
 - [Wireshark](https://www.wireshark.org/)
 - [Cisco Packet Tracer](https://www.netacad.com/about-networking-academy/packet-tracer/)
+
+
+## Licence
+
+[MIT](LICENSE). Use it, change it, and keep my name on it.
